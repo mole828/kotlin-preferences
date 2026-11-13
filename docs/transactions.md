@@ -42,6 +42,8 @@ call.respond(HttpStatusCode.NoContent)
 
 当前按单数据库使用，事务生命周期沿用 sqlx4k 1.12.0：`withCurrent` 复用已有事务，不添加自定义 key 或事务传播规则。详见 [sqlx4k TransactionContext](https://github.com/smyrgeorge/sqlx4k#transactioncontext-coroutines)。
 
+存储实现的边界是 `modeling` 中的仓库接口、`Atomicity` 和 `RoomSignals`。选择 sqlx4k 是因为它同时支持 JVM 与 Native；已确定只运行在 JVM 上的服务，可以改用类型表达更贴近 JVM 的 SQL 框架实现这三类接口。替换的实现需要满足：`atomic` 逐级参与同一个事务，房间信号不早于事务提交，并通过对照测试。
+
 ## 测试
 
 事务边界中“入群消息写入失败时成员关系回滚”这条规则，由对照测试在内存实现、PostgreSQL 和 HTTP 上分别验证，见 [testing.md](testing.md)。
