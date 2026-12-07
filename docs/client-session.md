@@ -33,3 +33,4 @@ sealed interface RoomState {
 - 消息流因网络等原因中断时，等待 `reconnectDelay` 后用最后收到的序号续传，不重复也不遗漏（见 [push.md](push.md)）。
 - 界面操作中业务失败以外的异常（网络错误等）照常抛给调用方，与直接调用 `ChatClient` 一致。
 - 离开后才到达的消息会被丢弃，不会让会话回到已加入状态。
+- 会话状态不与 URL 同步，浏览器的前进、后退和刷新不会加入或离开房间（见 [routing.md](routing.md)）。

@@ -90,6 +90,7 @@ cd web && npm run build
 - [docs/push.md](docs/push.md)：消息推送、房间内序号与 PostgreSQL 广播
 - [docs/sse-feasibility.md](docs/sse-feasibility.md)：Web 端 SSE（Vite 代理、Ktor JS 引擎）可行性实验
 - [docs/client-session.md](docs/client-session.md)：客户端会话状态与界面的分工
+- [docs/routing.md](docs/routing.md)：界面路由与会话状态的分界，以及暂不引入路由的原因
 - [docs/testing.md](docs/testing.md)：对照测试的做法与位置
 - [docs/rich-errors-and-krpc.md](docs/rich-errors-and-krpc.md)：Rich Errors 与 kotlinx-rpc 实验记录
 - [docs/cloudflare-worker.md](docs/cloudflare-worker.md)：Cloudflare Worker 运行时的接入评估与暂不接入的原因
