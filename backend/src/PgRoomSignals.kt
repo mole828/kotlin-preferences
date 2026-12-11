@@ -31,7 +31,7 @@ private const val PROBE = ""
  * PostgreSQL delivers the notification only after the commit and drops it on rollback.
  */
 internal suspend fun QueryExecutor.notifyRoomChanged(roomId: RoomId) {
-    currentExecutor().execute(
+    val _ = currentExecutor().execute(
         Statement.create("SELECT pg_notify(:channel, :roomId)")
             .bind("channel", ROOM_CHANGES_CHANNEL)
             .bind("roomId", roomId.value),

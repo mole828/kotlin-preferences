@@ -8,7 +8,7 @@ import preferences.modeling.types.UserId
 
 class SqlxMembershipRepository(private val database: QueryExecutor) : MembershipRepository {
     suspend fun initialize() {
-        database.currentExecutor().execute(
+        val _ = database.currentExecutor().execute(
             """
             CREATE TABLE IF NOT EXISTS room_memberships (
                 room_id TEXT NOT NULL,
@@ -36,7 +36,7 @@ class SqlxMembershipRepository(private val database: QueryExecutor) : Membership
     // Readers of the room re-check their membership when signalled, so a user who left stops receiving messages.
     override suspend fun deleteUserFromRoom(userId: UserId, roomId: RoomId) {
         val executor = database.currentExecutor()
-        executor.execute(
+        val _ = executor.execute(
             Statement.create(
                 "DELETE FROM room_memberships WHERE room_id = :roomId AND user_id = :userId",
             )

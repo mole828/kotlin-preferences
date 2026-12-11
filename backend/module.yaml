@@ -7,7 +7,6 @@ settings:
     serialization: enabled
   ktor:
     enabled: true
-    version: 3.6.0
 
 dependencies:
   - ../modeling

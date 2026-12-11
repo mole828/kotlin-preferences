@@ -87,7 +87,7 @@ class ChatRulesTest {
             }
             try {
                 val (writer, reader) = databases.map { gatewayOn(it) }
-                databases.first().execute(
+                val _ = databases.first().execute(
                     "ALTER TABLE chat_messages ADD CONSTRAINT rejected_welcome CHECK (content <> '$REJECTED_WELCOME')",
                 ).getOrThrow()
                 verifyChatRules(gateway = writer, readerGateway = reader)

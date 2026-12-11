@@ -7,7 +7,7 @@ import preferences.modeling.types.UserId
 
 class SqlxUserRepository(private val database: QueryExecutor) : UserRepository {
     suspend fun initialize() {
-        database.currentExecutor().execute(
+        val _ = database.currentExecutor().execute(
             """
             CREATE TABLE IF NOT EXISTS users (
                 username TEXT PRIMARY KEY,

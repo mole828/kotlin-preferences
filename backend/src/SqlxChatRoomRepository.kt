@@ -16,7 +16,7 @@ import kotlin.time.Instant
 class SqlxChatRoomRepository(private val database: Driver) : ChatRoomRepository {
     suspend fun initialize() {
         val executor = database.currentExecutor()
-        executor.execute(
+        val _ = executor.execute(
             """
             CREATE TABLE IF NOT EXISTS chat_rooms (
                 room_id TEXT PRIMARY KEY,
@@ -24,7 +24,7 @@ class SqlxChatRoomRepository(private val database: Driver) : ChatRoomRepository 
             )
             """.trimIndent(),
         ).getOrThrow()
-        executor.execute(
+        val _ = executor.execute(
             """
             CREATE TABLE IF NOT EXISTS chat_messages (
                 room_id TEXT NOT NULL,
@@ -62,7 +62,7 @@ class SqlxChatRoomRepository(private val database: Driver) : ChatRoomRepository 
         ).getOrThrow()
         val seq = MessageSeq(seqRows.first().get("last_seq").asString().toLong())
 
-        executor.execute(
+        val _ = executor.execute(
             Statement.create(
                 """
                 INSERT INTO chat_messages(room_id, seq, sender_id, content, time_seconds, time_nanos)

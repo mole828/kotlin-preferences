@@ -1,6 +1,6 @@
 # Kotlin Preferences
 
-用于记录和实践项目技术倾向的 Kotlin 多模块项目。使用 Kotlin Toolchain 0.13.0（原 Amper），构建版本及校验和固定在根目录的 `kotlin` / `kotlin.bat` 中。
+用于记录和实践项目技术倾向的 Kotlin 多模块项目。使用 Kotlin Toolchain 0.15.0（原 Amper，默认 Kotlin 2.5.0），构建版本及校验和固定在根目录的 `kotlin` / `kotlin.bat` 中。
 
 聊天功能作为示例，用来展示业务逻辑、界面、传输和存储各自放在哪里。项目重点是将业务模型、规则与用例集中在 `modeling`，让前后端开发者都能直接理解、审查和测试同一份业务逻辑。
 
