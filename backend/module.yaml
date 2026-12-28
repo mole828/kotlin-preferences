@@ -23,5 +23,6 @@ dependencies:
 test-dependencies@jvm:
   - ../client
   - $ktor.client.cio
+  # Pins PostgreSQL 18 for ChatRulesTest without requiring Docker.
   - bom: io.zonky.test.postgres:embedded-postgres-binaries-bom:18.3.0
   - io.zonky.test:embedded-postgres:2.2.2

@@ -3,6 +3,10 @@ package preferences.modeling
 import preferences.modeling.types.Password
 import preferences.modeling.types.UserId
 
+/**
+ * Registration and sign-in rules. Usernames double as display names and stay immutable after registration,
+ * so messages and memberships reference [UserId] directly. Login attempts are not rate-limited yet.
+ */
 class AccountService(
     private val users: UserRepository,
     private val passwords: PasswordHasher,

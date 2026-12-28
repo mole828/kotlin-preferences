@@ -20,7 +20,7 @@
 
 因此当前不做改动：
 
-- 不为接入 Worker 修改事务约定。“事务边界由用例决定、经协程上下文提供”（见 [transactions.md](transactions.md)）是本项目的核心倾向，Worker 只是可选的部署目标。
+- 不为接入 Worker 修改事务约定。“事务边界由用例决定、经协程上下文提供”（见 [AGENTS.md](../AGENTS.md) 与 [Atomicity.kt](../modeling/src/Atomicity.kt)）是本项目的核心倾向，Worker 只是可选的部署目标。
 - 不做下文实验中的源码拆分。没有 JS 入口使用它时，它只是为假想扩展预留的结构。
 - 原型继续独立存在，适合没有多步事务的服务：页面渲染、接口转发、webhook、单语句读写。
 
@@ -74,7 +74,7 @@ dependencies@server:
 ## 存储选项
 
 - **D1**：自动提交，`batch()` 中的语句作为一个事务顺序执行，任一失败则整体回滚。没有可跨 await 的事务。
-- **Hyperdrive + PostgreSQL**：SQL 和事务约定不变，数据库仍需在 Cloudflare 之外常驻。Hyperdrive 明确不支持 `LISTEN` / `NOTIFY`，推送只剩现有的定时唤醒（见 [push.md](push.md)）。三个 SQL 仓库要基于 JS 驱动再实现一份，可由对照测试守住两份实现的一致性。
+- **Hyperdrive + PostgreSQL**：SQL 和事务约定不变，数据库仍需在 Cloudflare 之外常驻。Hyperdrive 明确不支持 `LISTEN` / `NOTIFY`，推送只剩现有的定时唤醒（见 [PgRoomSignals.kt](../backend/src/PgRoomSignals.kt)）。三个 SQL 仓库要基于 JS 驱动再实现一份，可由对照测试守住两份实现的一致性。
 - **Durable Object 的 SQLite**：`transactionSync` 的回调必须同步完成，`sql.exec` 不能执行 `BEGIN TRANSACTION`；另有可包含 await 的 `transaction()`。原子性和推送都可以按房间落在一个对象里，但这是围绕特定平台能力重新设计后端，而不是增加一个运行时。
 
 ## 未验证的部分

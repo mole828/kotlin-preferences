@@ -27,11 +27,11 @@
 ## 设计要点
 
 - **业务集中在 `modeling`**：`ChatService` 负责成员检查、入群消息和消息存取；值类在构造时校验，非法值进不了业务代码；仓库只负责存取。
-- **事务边界由用例决定**：用例通过 `Atomicity.atomic` 声明原子性，路由不建立事务；sqlx4k 的事务上下文只出现在 backend。详见 [docs/transactions.md](docs/transactions.md)。
-- **身份由服务端认定**：用户名密码登录后取得 `ChatClient`，HTTP 以 JWT 携带身份；业务规则显式接收用户，`ChatService.actingAs(user)` 把它固定为共享契约。详见 [docs/authentication.md](docs/authentication.md)。
-- **共享调用契约**：本地（`LocalChatGateway`）与 HTTP（`KtorChatGateway`）实现同一组 `ChatGateway` / `ChatClient`。业务失败是可序列化的 sealed `ChatError`，两侧都以 `ChatException(error)` 抛出，HTTP 只传输 `ChatError`。详见 [docs/error-contract.md](docs/error-contract.md)。
-- **消息推送**：`ChatClient.messages` 返回 `Flow`，服务端经 SSE 推送；消息带房间内按提交顺序可见的序号，PostgreSQL 的 `NOTIFY` 随事务提交，每个实例一个 `LISTEN` 连接在进程内分发。详见 [docs/push.md](docs/push.md)。
-- **界面状态逻辑共享**：加入、接收消息、发送、离开、被移出房间和防重复提交由 `client` 中的 `ChatSession` 处理，以 `StateFlow<ChatUiState>` 暴露状态；界面只负责渲染，以后的 Compose UI 可直接复用。详见 [docs/client-session.md](docs/client-session.md)。
+- **事务边界由用例决定**：用例通过 `Atomicity.atomic` 声明原子性，路由不建立事务；sqlx4k 的事务上下文只出现在 backend。
+- **身份由服务端认定**：用户名密码登录后取得 `ChatClient`，HTTP 以 JWT 携带身份；业务规则显式接收用户，`ChatService.actingAs(user)` 把它固定为共享契约。
+- **共享调用契约**：本地（`LocalChatGateway`）与 HTTP（`KtorChatGateway`）实现同一组 `ChatGateway` / `ChatClient`。业务失败是可序列化的 sealed `ChatError`，两侧都以 `ChatException(error)` 抛出，HTTP 只传输 `ChatError`。
+- **消息推送**：`ChatClient.messages` 返回 `Flow`，服务端经 SSE 推送；消息带房间内按提交顺序可见的序号，PostgreSQL 的 `NOTIFY` 随事务提交，每个实例一个 `LISTEN` 连接在进程内分发。
+- **界面状态逻辑共享**：加入、接收消息、发送、离开、被移出房间和防重复提交由 `client` 中的 `ChatSession` 处理，以 `StateFlow<ChatUiState>` 暴露状态；界面只负责渲染，以后的 Compose UI 可直接复用。
 
 ## 构建与运行
 
@@ -48,7 +48,7 @@ npm install
 npm run dev
 ```
 
-后端默认监听 `127.0.0.1:8080`，`GET /health` 返回 `OK`。消息表结构随推送改为房间内序号，旧的本地数据库需先执行 `docker compose down -v`。`compose.yaml` 提供本地 PostgreSQL 18，数据保存在 Docker volume 中，`docker compose down -v` 连同数据一起删除；`runBackend` 的数据库默认值与它一致。Vite 把 `/api` 代理到后端，生产部署同样需要将 `/api` 转发到后端，保持同源。
+后端默认监听 `127.0.0.1:8080`，`GET /health` 返回 `OK`。消息表结构随推送改为房间内序号，旧的本地数据库需先执行 `docker compose down -v`。`compose.yaml` 提供本地 PostgreSQL 18，数据保存在 Docker volume 中，`docker compose down -v` 连同数据一起删除；`runBackend` 的数据库默认值与它一致。Vite 把 `/api` 代理到后端，生产部署同样需要将 `/api` 转发到后端，保持同源；反向代理（如 Nginx）需为 `/api/chat/messages` 关闭响应缓冲，避免 SSE 事件被攒批。
 
 修改 Kotlin 源码后运行 `npm run build:kotlin` 或重启 `npm run dev`，当前没有自动监视编译。`npm run build` 生成 `web/dist/`。
 
@@ -75,23 +75,18 @@ npm run dev
 cd web && npm run build
 ```
 
-`ChatRulesTest` 是一个对照测试：同一份业务规则流程分别在内存实现、嵌入式 PostgreSQL 和 HTTP 上运行，用来发现 SQL 实现或传输与逻辑参照之间的差异，详见 [docs/testing.md](docs/testing.md)。Linux Native 的编译与运行应在 Linux 环境验证；macOS Native 需要 Xcode 命令行工具。
+`ChatRulesTest` 是一个对照测试：同一份业务规则流程分别在内存实现、嵌入式 PostgreSQL 和 HTTP 上运行，用来发现 SQL 实现或传输与逻辑参照之间的差异。Linux Native 的编译与运行应在 Linux 环境验证；macOS Native 需要 Xcode 命令行工具。
 
 ## 工具链说明
 
 - Kotlin Toolchain 0.13 的 JS 链接任务只在 release 变体运行，默认 debug 构建只生成 `.klib`。`npm run dev` / `build` 先调用 `./kotlin build -m web -v release`，再把产物复制到 `.kotlin-js/` 交给 Vite；链接目录由 `web/scripts/build-kotlin.mjs` 指定，升级工具链时需检查该脚本。
 - 前端 React 包装器通过 Maven BOM 统一版本；React 运行时与 Vite 在 `web/package.json` 中声明。
 
-## 文档
+## 决策与实验记录
 
-- [docs/transactions.md](docs/transactions.md)：业务逻辑、事务边界与 sqlx4k 执行器
-- [docs/error-contract.md](docs/error-contract.md)：调用契约、业务失败的传递与分层
-- [docs/authentication.md](docs/authentication.md)：登录、JWT 与身份如何穿过共享契约
-- [docs/push.md](docs/push.md)：消息推送、房间内序号与 PostgreSQL 广播
-- [docs/sse-feasibility.md](docs/sse-feasibility.md)：Web 端 SSE（Vite 代理、Ktor JS 引擎）可行性实验
-- [docs/client-session.md](docs/client-session.md)：客户端会话状态与界面的分工
+当前实现的设计意图与不变量直接写在源码和贴近代码的注释中；`docs/` 只保留仓库中没有对应代码的评估、实验与否决记录：
+
 - [docs/routing.md](docs/routing.md)：界面路由与会话状态的分界，以及暂不引入路由的原因
-- [docs/testing.md](docs/testing.md)：对照测试的做法与位置
 - [docs/rich-errors-and-krpc.md](docs/rich-errors-and-krpc.md)：Rich Errors 与 kotlinx-rpc 实验记录
 - [docs/cloudflare-worker.md](docs/cloudflare-worker.md)：Cloudflare Worker 运行时的接入评估与暂不接入的原因
 

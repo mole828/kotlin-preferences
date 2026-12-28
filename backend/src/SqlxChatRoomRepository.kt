@@ -43,6 +43,8 @@ class SqlxChatRoomRepository(private val database: Driver) : ChatRoomRepository 
      * Takes the next seq from the room's counter row. The row stays locked until the transaction ends, so writers
      * of one room commit in seq order and a reader never sees seq 6 before seq 5 becomes visible.
      * Without this lock, an identity column could commit 11 before 10, and a reader resuming after 11 would miss 10.
+     * This transaction guards the storage-level seq invariant independently of use-case atomicity (joining an outer
+     * transaction when present), and is enforced by design rather than a concurrency test.
      */
     override suspend fun addMessage(
         roomId: RoomId,

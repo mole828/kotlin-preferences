@@ -43,6 +43,9 @@ private const val REJECTED_WELCOME = "blocked 加入了群聊"
  * A rule that passes in memory but fails on PostgreSQL points at a difference in the SQL implementation;
  * one that fails only across HTTP points at the transport, such as a business failure that does not come back
  * as the same [ChatError].
+ *
+ * Kept in `backend/test@jvm/` until another module needs [MemoryChatStore] (Kotlin Toolchain does not expose
+ * one module's test sources to another).
  */
 class ChatRulesTest {
     @Test

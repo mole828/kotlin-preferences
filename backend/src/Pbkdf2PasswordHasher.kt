@@ -8,6 +8,8 @@ import kotlin.io.encoding.Base64
 
 /**
  * PBKDF2-HMAC-SHA256 in common Kotlin, so the JVM and Kotlin/Native servers hash the same way.
+ * Hashing runs in the server rather than PostgreSQL's pgcrypto, so plaintext passwords never appear in SQL
+ * parameters or statement logs.
  * A hash is `pbkdf2-sha256$iterations$salt$key`; [verify] uses the stored iterations, so raising [iterations]
  * affects only new hashes.
  *

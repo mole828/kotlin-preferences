@@ -94,6 +94,8 @@ fun Application.backendModule(chat: ChatService, accounts: AccountService, token
                 val message = chat.send(call.signedInUser, request.roomId, request.content)
                 call.respond(HttpStatusCode.Created, message)
             }
+            // One-way server push over SSE with an explicit `after` cursor (rather than WebSocket or Last-Event-ID),
+            // keeping resume semantics part of ChatClient. Reverse proxies in production must disable buffering here.
             // Authentication runs before the stream starts, so an invalid token still gets a 401 response.
             // Invalid parameters close the stream without an event: the response has already started.
             sse("/messages") {

@@ -41,6 +41,7 @@ sealed interface RoomState {
  * and leaving. UIs render [state] and decide how to present it. Receiving runs in [scope]; cancel it to stop the
  * session. Failures of the UI's own actions other than business failures propagate to the caller, as when calling
  * [ChatClient] directly; a broken message stream is reconnected after [reconnectDelay].
+ * Room membership is server-side business state and is not synced with browser URLs (see docs/routing.md).
  * Call it from the UI's main dispatcher.
  */
 class ChatSession(

@@ -84,5 +84,10 @@ sealed interface ChatError {
     }
 }
 
-/** Thrown by every [ChatClient] implementation for a business failure; only [error] crosses HTTP. */
+/**
+ * Thrown by every [ChatClient] implementation for a business failure; only [error] crosses HTTP.
+ *
+ * Failures are thrown rather than returned as sealed results because [Atomicity.atomic] rolls back on exceptions,
+ * keeping multi-step use cases straight-line without manual rollback checks (see docs/rich-errors-and-krpc.md).
+ */
 class ChatException(val error: ChatError) : Exception(error.message)

@@ -29,6 +29,8 @@ private const val PROBE = ""
 /**
  * Signals a change of [roomId] to every server instance. Called in the transaction that makes the change,
  * PostgreSQL delivers the notification only after the commit and drops it on rollback.
+ * Only [roomId] is sent because NOTIFY is capped at 8000 bytes (a 4000-char UTF-8 message can exceed it),
+ * and readers query the table for new messages anyway.
  */
 internal suspend fun QueryExecutor.notifyRoomChanged(roomId: RoomId) {
     val _ = currentExecutor().execute(
